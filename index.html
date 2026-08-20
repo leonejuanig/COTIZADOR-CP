@@ -75,6 +75,8 @@
   table.grid td.formaCell input{text-align:left;}
   table.grid td.listaCell input{background:var(--input-bg);text-align:right;}
   table.grid td.descCell input{background:var(--input-bg);}
+  table.grid td.descCell.disabled{background:#E9ECEF;}
+  table.grid td.descCell.disabled input{background:#E9ECEF;color:#9AA3AF;cursor:not-allowed;}
   table.grid td.finalCell{background:var(--calc-bg);}
   table.grid td.finalCell input{font-weight:bold;color:var(--green);text-align:right;pointer-events:none;}
   td.rmCell{width:30px;}
@@ -223,6 +225,8 @@
       <span><i style="background:var(--calc-bg);"></i> precio final, se calcula solo</span>
     </div>
     <button class="btn secondary" onclick="addBlankRow()">+ Fila</button>
+    <button class="btn" id="saveBtn" onclick="saveState()">💾 Guardar en esta PC</button>
+    <span id="saveHint" style="font-size:11px;color:var(--muted);margin-left:8px;"></span>
   </div>
 
   <div class="resumenWrap" id="resumenWrap">
@@ -274,7 +278,37 @@ function seed(){
     });
   });
 }
-seed();
+
+const STORAGE_KEY = 'cotizadorPrecios_v1';
+function saveState(){
+  try{
+    const data = {
+      formasDePago, rows, nextId,
+      quoteTitle: document.getElementById('quoteTitle').value,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const btn = document.getElementById('saveBtn');
+    const hint = document.getElementById('saveHint');
+    if (btn){ const old = btn.textContent; btn.textContent = '✓ Guardado'; setTimeout(()=>{ btn.textContent = old; }, 1400); }
+    if (hint){ hint.textContent = 'Guardado ' + new Date().toLocaleTimeString('es-AR'); }
+  }catch(e){
+    alert('No se pudo guardar en este navegador (¿modo privado/incógnito?).');
+  }
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.rows) || !data.rows.length) return false;
+    formasDePago = data.formasDePago && data.formasDePago.length ? data.formasDePago : formasDePago;
+    rows = data.rows;
+    nextId = data.nextId || (Math.max(0, ...rows.map(r => r.id)) + 1);
+    if (data.quoteTitle) window.__savedQuoteTitle = data.quoteTitle;
+    return true;
+  }catch(e){ return false; }
+}
+if (!loadState()) seed();
 
 function fmtMoney(n){
   if (n === null || n === undefined || isNaN(n)) return '';
@@ -327,9 +361,21 @@ function quickAdd(){
 }
 
 // ---------- grid mutators ----------
+function isCanjeLabel(label){ return (label || '').toLowerCase().includes('canje'); }
+
 function updateField(id, field, value){
   const r = rows.find(x => x.id === id); if(!r) return;
   r[field] = (field === 'articulo' || field === 'formaPago') ? value : (value === '' ? null : parseFloat(value));
+  if (field === 'formaPago'){
+    const isCanje = isCanjeLabel(r.formaPago);
+    const sobreInput = document.getElementById('sobre_' + id);
+    if (sobreInput){
+      sobreInput.disabled = !isCanje;
+      const td = sobreInput.closest('td');
+      if (td) td.classList.toggle('disabled', !isCanje);
+      if (!isCanje){ r.sobre = null; sobreInput.value = ''; }
+    }
+  }
   const el = document.getElementById('final_' + id);
   if (el) el.value = fmtMoney(finalPrice(r));
   renderResumen();
@@ -346,7 +392,9 @@ function removeRow(id){
 
 function renderGrid(){
   const body = document.getElementById('gridBody');
-  body.innerHTML = rows.map(r => `
+  body.innerHTML = rows.map(r => {
+    const isCanje = isCanjeLabel(r.formaPago);
+    return `
     <tr>
       <td class="artCell"><input type="text" value="${escAttr(r.articulo)}" oninput="updateField(${r.id},'articulo',this.value)"></td>
       <td class="formaCell"><input type="text" value="${escAttr(r.formaPago)}" oninput="updateField(${r.id},'formaPago',this.value)"></td>
@@ -354,11 +402,12 @@ function renderGrid(){
       <td class="descCell"><input type="number" step="0.01" value="${r.pago ?? ''}" oninput="updateField(${r.id},'pago',this.value)"></td>
       <td class="descCell"><input type="number" step="0.01" value="${r.doa ?? ''}" oninput="updateField(${r.id},'doa',this.value)"></td>
       <td class="descCell"><input type="number" step="0.01" value="${r.foco ?? ''}" oninput="updateField(${r.id},'foco',this.value)"></td>
-      <td class="descCell"><input type="number" step="0.01" value="${r.sobre ?? ''}" oninput="updateField(${r.id},'sobre',this.value)"></td>
+      <td class="descCell${isCanje ? '' : ' disabled'}"><input id="sobre_${r.id}" type="number" step="0.01" value="${r.sobre ?? ''}" ${isCanje ? '' : 'disabled'} oninput="updateField(${r.id},'sobre',this.value)"></td>
       <td class="finalCell"><input id="final_${r.id}" type="text" value="${fmtMoney(finalPrice(r))}" tabindex="-1"></td>
       <td class="rmCell"><button onclick="removeRow(${r.id})" title="Eliminar">✕</button></td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 // ---------- resumen (pivot bonito) ----------
@@ -410,6 +459,7 @@ function escHtml(s){ return String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;'
 function escAttr(s){ return escHtml(s).replace(/"/g,'&quot;'); }
 
 document.getElementById('quoteDate').valueAsDate = new Date();
+if (window.__savedQuoteTitle) document.getElementById('quoteTitle').value = window.__savedQuoteTitle;
 renderChips();
 renderGrid();
 renderResumen();
