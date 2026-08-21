@@ -239,7 +239,7 @@
       <span><i style="background:var(--calc-bg);"></i> precio final, se calcula solo</span>
     </div>
     <button class="btn secondary" onclick="addBlankRow()">+ Fila</button>
-    <button class="btn" onclick="persist()">💾 Guardar cambios</button>
+    <button class="btn" id="saveBtn" onclick="manualSave()">💾 Guardar cambios</button>
   </div>
 
   <div class="resumenWrap" id="resumenWrap">
@@ -323,10 +323,22 @@ function persist(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify({activeId, nextId, quoteOrder, quotes}));
     const hint = document.getElementById('saveHint');
     if (hint) hint.textContent = 'Guardado ' + new Date().toLocaleTimeString('es-AR');
+    return true;
   }catch(e){
     const hint = document.getElementById('saveHint');
     if (hint) hint.textContent = 'No se pudo guardar (¿modo privado/incógnito?)';
+    return false;
   }
+}
+
+function manualSave(){
+  const ok = persist();
+  const btn = document.getElementById('saveBtn');
+  if (!btn) return;
+  const original = '💾 Guardar cambios';
+  btn.textContent = ok ? '✓ Guardado' : '⚠ No se pudo guardar';
+  setTimeout(() => { btn.textContent = original; }, 1600);
+  if (!ok) alert('No se pudo guardar en este navegador. Si estás en una ventana privada/incógnito, probá en una ventana normal.');
 }
 
 function loadAll(){
