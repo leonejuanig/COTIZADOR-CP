@@ -449,10 +449,22 @@ function renderTabs(){
     const label = escHtml(q.clientName && q.clientName.trim() ? q.clientName : 'Sin nombre');
     const active = id === activeId;
     return `<div class="chip${active ? ' active' : ''}">
-      <span onclick="switchQuote('${id}')" style="cursor:pointer;">${label}</span>
+      <span onclick="switchQuote('${id}')" ondblclick="renameQuote('${id}', event)" title="Doble clic para renombrar" style="cursor:pointer;">${label}</span>
       <button onclick="deleteQuote('${id}', event)" title="Eliminar cotización">✕</button>
     </div>`;
   }).join('');
+}
+
+function renameQuote(id, ev){
+  if (ev) ev.stopPropagation();
+  const q = quotes[id];
+  if (!q) return;
+  const name = prompt('Nombre del cliente para esta cotización:', q.clientName || '');
+  if (name === null) return; // cancelado
+  q.clientName = name.trim();
+  if (id === activeId) document.getElementById('clientName').value = q.clientName;
+  renderTabs();
+  persist();
 }
 
 function onMetaChange(){
