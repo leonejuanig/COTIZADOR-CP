@@ -43,6 +43,8 @@
     padding:5px 8px 5px 12px;font-size:12px;display:flex;align-items:center;gap:6px;color:var(--navy);
   }
   .chip button{background:none;border:none;color:#B00020;cursor:pointer;font-size:12px;padding:0;}
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .chip.active button{color:#FF9E9E;}
   .inline-add{display:flex;gap:8px;}
   .inline-add input{
     border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:12.5px;font-family:inherit;
@@ -184,6 +186,15 @@
   </div>
 
   <div class="panel no-print">
+    <h2>Cotizaciones guardadas (una solapa por cliente)</h2>
+    <div class="chips" id="quoteTabs"></div>
+    <div class="inline-add">
+      <button class="btn secondary" onclick="newQuote()">+ Nueva cotización</button>
+      <span id="saveHint" style="font-size:11px;color:var(--muted);align-self:center;"></span>
+    </div>
+  </div>
+
+  <div class="panel no-print">
     <h2>Formas de pago</h2>
     <div class="chips" id="formasChips"></div>
     <div class="inline-add">
@@ -225,18 +236,17 @@
       <span><i style="background:var(--calc-bg);"></i> precio final, se calcula solo</span>
     </div>
     <button class="btn secondary" onclick="addBlankRow()">+ Fila</button>
-    <button class="btn" id="saveBtn" onclick="saveState()">💾 Guardar en esta PC</button>
-    <span id="saveHint" style="font-size:11px;color:var(--muted);margin-left:8px;"></span>
+    <button class="btn" onclick="persist()">💾 Guardar cambios</button>
   </div>
 
   <div class="resumenWrap" id="resumenWrap">
     <div class="titleBar">
-      <input id="quoteTitle" type="text" value="CLIENTE PREMIUM" placeholder="Título de la tabla">
+      <input id="quoteTitle" type="text" value="CLIENTE PREMIUM" placeholder="Título de la tabla" oninput="onMetaChange()">
     </div>
     <div class="resumenMeta">
-      <div><label>Cliente</label><input id="clientName" type="text" placeholder="Nombre del cliente"></div>
-      <div><label>Fecha</label><input id="quoteDate" type="date"></div>
-      <div><label>Válido hasta</label><input id="validUntil" type="date"></div>
+      <div><label>Cliente</label><input id="clientName" type="text" placeholder="Nombre del cliente" oninput="onMetaChange()"></div>
+      <div><label>Fecha</label><input id="quoteDate" type="date" oninput="onMetaChange()"></div>
+      <div><label>Válido hasta</label><input id="validUntil" type="date" oninput="onMetaChange()"></div>
     </div>
     <div class="scrollX">
     <table class="resumenTable">
@@ -256,59 +266,196 @@
 let nextId = 1;
 const uid = () => nextId++;
 
-let formasDePago = ['CONTADO', 'TARJETAS', 'CANJE DISPONIBLE', 'CANJE FEB 27', 'CANJE MAYO 27'];
+const DEFAULT_FORMAS = ['CONTADO', 'TARJETAS', 'CANJE DISPONIBLE', 'CANJE FEB 27', 'CANJE MAYO 27'];
+function isCanjeLabel(label){ return (label || '').toLowerCase().includes('canje'); }
 
+let formasDePago = [...DEFAULT_FORMAS];
 let rows = [];
-function seed(){
+
+function seedRows(){
   const arts = [
     {articulo:'CRIPTON', lista:36.00},
     {articulo:'XPRO', lista:57.00},
   ];
+  const out = [];
   arts.forEach(a => {
     formasDePago.forEach((f,i) => {
       if (i === 0){
         // ejemplo CONTADO: sin sobreprecio (no es canje)
-        rows.push({id:uid(), articulo:a.articulo, formaPago:f, lista:a.lista, pago:5, doa:15, foco:3, sobre:0});
-      } else if (f.toLowerCase().includes('canje') && f.toLowerCase().includes('disponible')){
+        out.push({id:uid(), articulo:a.articulo, formaPago:f, lista:a.lista, pago:5, doa:15, foco:3, sobre:0});
+      } else if (isCanjeLabel(f) && f.toLowerCase().includes('disponible')){
         // ejemplo CANJE DISPONIBLE: con sobreprecio, para mostrar el comentario
-        rows.push({id:uid(), articulo:a.articulo, formaPago:f, lista:a.lista, pago:4, doa:15, foco:3, sobre:7});
+        out.push({id:uid(), articulo:a.articulo, formaPago:f, lista:a.lista, pago:4, doa:15, foco:3, sobre:7});
       } else {
-        rows.push({id:uid(), articulo:a.articulo, formaPago:f, lista:null, pago:null, doa:null, foco:null, sobre:null});
+        out.push({id:uid(), articulo:a.articulo, formaPago:f, lista:null, pago:null, doa:null, foco:null, sobre:null});
       }
     });
   });
+  return out;
 }
 
-const STORAGE_KEY = 'cotizadorPrecios_v1';
-function saveState(){
+// ---------- múltiples cotizaciones guardadas (una solapa por cliente) ----------
+const STORAGE_KEY = 'cotizadorPrecios_quotes_v1';
+const OLD_STORAGE_KEY = 'cotizadorPrecios_v1'; // versión anterior, una sola cotización
+
+let quotes = {};      // {id: {id, clientName, quoteDate, validUntil, quoteTitle, formasDePago, rows}}
+let quoteOrder = [];  // orden de las solapas
+let activeId = null;
+
+function newQuoteId(){ return 'q_' + Date.now() + '_' + Math.floor(Math.random()*10000); }
+
+function snapshotActiveIntoStore(){
+  if (!activeId || !quotes[activeId]) return;
+  quotes[activeId].formasDePago = formasDePago;
+  quotes[activeId].rows = rows;
+  quotes[activeId].quoteTitle = document.getElementById('quoteTitle').value;
+  quotes[activeId].clientName = document.getElementById('clientName').value;
+  quotes[activeId].quoteDate = document.getElementById('quoteDate').value;
+  quotes[activeId].validUntil = document.getElementById('validUntil').value;
+}
+
+function persist(){
+  snapshotActiveIntoStore();
   try{
-    const data = {
-      formasDePago, rows, nextId,
-      quoteTitle: document.getElementById('quoteTitle').value,
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    const btn = document.getElementById('saveBtn');
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({activeId, nextId, quoteOrder, quotes}));
     const hint = document.getElementById('saveHint');
-    if (btn){ const old = btn.textContent; btn.textContent = '✓ Guardado'; setTimeout(()=>{ btn.textContent = old; }, 1400); }
-    if (hint){ hint.textContent = 'Guardado ' + new Date().toLocaleTimeString('es-AR'); }
+    if (hint) hint.textContent = 'Guardado ' + new Date().toLocaleTimeString('es-AR');
   }catch(e){
-    alert('No se pudo guardar en este navegador (¿modo privado/incógnito?).');
+    const hint = document.getElementById('saveHint');
+    if (hint) hint.textContent = 'No se pudo guardar (¿modo privado/incógnito?)';
   }
 }
-function loadState(){
+
+function loadAll(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return false;
     const data = JSON.parse(raw);
-    if (!data || !Array.isArray(data.rows) || !data.rows.length) return false;
-    formasDePago = data.formasDePago && data.formasDePago.length ? data.formasDePago : formasDePago;
-    rows = data.rows;
-    nextId = data.nextId || (Math.max(0, ...rows.map(r => r.id)) + 1);
-    if (data.quoteTitle) window.__savedQuoteTitle = data.quoteTitle;
+    if (!data || !data.quotes || !data.activeId) return false;
+    quotes = data.quotes;
+    quoteOrder = (data.quoteOrder && data.quoteOrder.length) ? data.quoteOrder : Object.keys(quotes);
+    quoteOrder = quoteOrder.filter(id => quotes[id]);
+    if (!quoteOrder.length) return false;
+    activeId = quotes[data.activeId] ? data.activeId : quoteOrder[0];
+    nextId = data.nextId || 1;
     return true;
   }catch(e){ return false; }
 }
-if (!loadState()) seed();
+
+function migrateOld(){
+  try{
+    const raw = localStorage.getItem(OLD_STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.rows) || !data.rows.length) return false;
+    const id = newQuoteId();
+    quotes = { [id]: {
+      id, clientName:'', quoteDate:'', validUntil:'',
+      quoteTitle: data.quoteTitle || 'CLIENTE PREMIUM',
+      formasDePago: (data.formasDePago && data.formasDePago.length) ? data.formasDePago : [...DEFAULT_FORMAS],
+      rows: data.rows,
+    }};
+    quoteOrder = [id];
+    activeId = id;
+    nextId = data.nextId || (Math.max(0, ...data.rows.map(r => r.id)) + 1);
+    localStorage.removeItem(OLD_STORAGE_KEY);
+    return true;
+  }catch(e){ return false; }
+}
+
+function createFirstQuote(){
+  formasDePago = [...DEFAULT_FORMAS];
+  const seeded = seedRows();
+  const id = newQuoteId();
+  quotes = { [id]: {
+    id, clientName:'', quoteDate:'', validUntil:'',
+    quoteTitle:'CLIENTE PREMIUM', formasDePago, rows: seeded,
+  }};
+  quoteOrder = [id];
+  activeId = id;
+}
+
+if (!loadAll()){
+  if (!migrateOld()) createFirstQuote();
+}
+
+function loadQuoteIntoUI(id){
+  const q = quotes[id];
+  if (!q) return;
+  activeId = id;
+  formasDePago = q.formasDePago && q.formasDePago.length ? q.formasDePago : [...DEFAULT_FORMAS];
+  rows = q.rows || [];
+  document.getElementById('quoteTitle').value = q.quoteTitle || 'CLIENTE PREMIUM';
+  document.getElementById('clientName').value = q.clientName || '';
+  document.getElementById('quoteDate').value = q.quoteDate || new Date().toISOString().slice(0,10);
+  document.getElementById('validUntil').value = q.validUntil || '';
+  renderChips();
+  renderGrid();
+  renderResumen();
+  renderTabs();
+}
+
+function switchQuote(id){
+  if (id === activeId) return;
+  snapshotActiveIntoStore();
+  loadQuoteIntoUI(id);
+  persist();
+}
+
+function newQuote(){
+  snapshotActiveIntoStore();
+  const base = quotes[activeId];
+  const id = newQuoteId();
+  quotes[id] = {
+    id,
+    clientName: '',
+    quoteDate: new Date().toISOString().slice(0,10),
+    validUntil: '',
+    quoteTitle: base ? base.quoteTitle : 'CLIENTE PREMIUM',
+    formasDePago: base ? [...base.formasDePago] : [...DEFAULT_FORMAS],
+    rows: base ? base.rows.map(r => ({...r, id: uid()})) : [],
+  };
+  quoteOrder.push(id);
+  loadQuoteIntoUI(id);
+  persist();
+}
+
+function deleteQuote(id, ev){
+  if (ev) ev.stopPropagation();
+  if (quoteOrder.length <= 1){
+    alert('No podés borrar la única cotización que tenés. Creá otra primero si querés reemplazarla.');
+    return;
+  }
+  if (!confirm('¿Borrar esta cotización guardada? No se puede deshacer.')) return;
+  delete quotes[id];
+  quoteOrder = quoteOrder.filter(x => x !== id);
+  if (activeId === id){
+    loadQuoteIntoUI(quoteOrder[0]);
+  } else {
+    renderTabs();
+  }
+  persist();
+}
+
+function renderTabs(){
+  const el = document.getElementById('quoteTabs');
+  if (!el) return;
+  el.innerHTML = quoteOrder.map(id => {
+    const q = quotes[id];
+    if (!q) return '';
+    const label = escHtml(q.clientName && q.clientName.trim() ? q.clientName : 'Sin nombre');
+    const active = id === activeId;
+    return `<div class="chip${active ? ' active' : ''}">
+      <span onclick="switchQuote('${id}')" style="cursor:pointer;">${label}</span>
+      <button onclick="deleteQuote('${id}', event)" title="Eliminar cotización">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function onMetaChange(){
+  persist();
+  renderTabs();
+}
 
 function fmtMoney(n){
   if (n === null || n === undefined || isNaN(n)) return '';
@@ -340,11 +487,13 @@ function addForma(){
   input.value = '';
   renderChips();
   renderResumen();
+  persist();
 }
 function removeForma(f){
   formasDePago = formasDePago.filter(x => x !== f);
   renderChips();
   renderResumen();
+  persist();
 }
 
 // ---------- quick add ----------
@@ -358,11 +507,10 @@ function quickAdd(){
   input.value = '';
   renderGrid();
   renderResumen();
+  persist();
 }
 
 // ---------- grid mutators ----------
-function isCanjeLabel(label){ return (label || '').toLowerCase().includes('canje'); }
-
 function updateField(id, field, value){
   const r = rows.find(x => x.id === id); if(!r) return;
   r[field] = (field === 'articulo' || field === 'formaPago') ? value : (value === '' ? null : parseFloat(value));
@@ -379,15 +527,18 @@ function updateField(id, field, value){
   const el = document.getElementById('final_' + id);
   if (el) el.value = fmtMoney(finalPrice(r));
   renderResumen();
+  persist();
 }
 function addBlankRow(){
   rows.push({id:uid(), articulo:'', formaPago: formasDePago[0] || '', lista:null, pago:null, doa:null, foco:null, sobre:null});
   renderGrid();
+  persist();
 }
 function removeRow(id){
   rows = rows.filter(x => x.id !== id);
   renderGrid();
   renderResumen();
+  persist();
 }
 
 function renderGrid(){
@@ -458,11 +609,7 @@ function renderResumen(){
 function escHtml(s){ return String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function escAttr(s){ return escHtml(s).replace(/"/g,'&quot;'); }
 
-document.getElementById('quoteDate').valueAsDate = new Date();
-if (window.__savedQuoteTitle) document.getElementById('quoteTitle').value = window.__savedQuoteTitle;
-renderChips();
-renderGrid();
-renderResumen();
+loadQuoteIntoUI(activeId);
 </script>
 </body>
 </html>
