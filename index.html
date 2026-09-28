@@ -2,331 +2,576 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lista de precios</title>
 <style>
   :root{
-    --navy:#0B2545;
-    --navy-light:#13315C;
-    --orange:#E8720C;
+    --navy:#0f2942;
+    --orange:#e87a1c;
     --green:#2E7D32;
     --blue:#1565C0;
-    --border:#D7DCE1;
-    --text:#1A1A1A;
-    --muted:#6B7280;
-    --input-bg:#FFFDE7;
-    --calc-bg:#EAF3EA;
-    --gray-bg:#F4F6F8;
+    --border:#d7dde3;
+    --muted:#6b7480;
+    --input-bg:#fffdf5;
+    --calc-bg:#f4f6f8;
+    --gray-bg:#e9ecef;
   }
   *{box-sizing:border-box;}
-  input[type=number]::-webkit-outer-spin-button,
-  input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
-  input[type=number]{ -moz-appearance:textfield; appearance:textfield; }
   body{
-    font-family:Arial, Helvetica, sans-serif;
-    background:var(--gray-bg);
-    color:var(--text);
+    font-family:'Segoe UI', Arial, Helvetica, sans-serif;
+    background:#f2f4f7;
+    color:#1c2732;
     margin:0;
-    padding:20px;
-    font-size:13.5px;
+    padding:24px;
   }
-  .page{max-width:1150px;margin:0 auto;}
-  .app-header{margin-bottom:14px;}
-  .app-header h1{font-size:18px;color:var(--navy);margin:0 0 4px;}
-  .app-header p{color:var(--muted);font-size:12.5px;margin:0;}
-
+  .app-header{
+    max-width:1200px;
+    margin:0 auto 18px;
+  }
+  .app-header h1{
+    color:var(--navy);
+    font-size:26px;
+    margin:0 0 4px;
+  }
+  .app-header p{
+    color:var(--muted);
+    margin:0;
+    font-size:14px;
+  }
   .panel{
-    background:#fff;border:1px solid var(--border);border-radius:8px;
-    padding:12px 14px;margin-bottom:12px;
+    max-width:1200px;
+    margin:0 auto 16px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:16px 18px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.04);
   }
-  .panel h2{font-size:12.5px;color:var(--navy);text-transform:uppercase;margin:0 0 8px;letter-spacing:.02em;}
-
-  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+  .panel h2{
+    font-size:15px;
+    color:var(--navy);
+    margin:0 0 10px;
+    font-weight:700;
+  }
+  .panel .hint{
+    font-size:12px;
+    color:var(--muted);
+    margin:0 0 10px;
+  }
+  .row-flex{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:10px;
+  }
   .chip{
-    background:#EEF2F6;border:1px solid var(--border);border-radius:16px;
-    padding:5px 8px 5px 12px;font-size:12px;display:flex;align-items:center;gap:6px;color:var(--navy);
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--calc-bg);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:6px 10px 6px 14px;
+    font-size:13px;
+    cursor:pointer;
+    user-select:none;
   }
-  .chip button{background:none;border:none;color:#B00020;cursor:pointer;font-size:12px;padding:0;}
-  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy);}
-  .chip.active button{color:#FF9E9E;}
-  .inline-add{display:flex;gap:8px;}
-  .inline-add input{
-    border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:12.5px;font-family:inherit;
+  .chip.active{
+    background:var(--navy);
+    color:#fff;
+    border-color:var(--navy);
+  }
+  .chip-x{
+    border:none;
+    background:transparent;
+    color:inherit;
+    cursor:pointer;
+    font-size:14px;
+    line-height:1;
+    padding:2px 4px;
+    border-radius:50%;
+    opacity:0.7;
+  }
+  .chip-x:hover{opacity:1;background:rgba(0,0,0,0.08);}
+  input[type=text], input[type=number], input[type=date], select{
+    font-family:inherit;
+    font-size:13px;
+    padding:7px 9px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:var(--input-bg);
+    color:#1c2732;
+  }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+  }
+  input[type=number]{
+    -moz-appearance:textfield;
   }
   .btn{
-    background:var(--navy);color:#fff;border:none;padding:7px 13px;border-radius:6px;
-    font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:6px;
+    border:1px solid var(--navy);
+    background:var(--navy);
+    color:#fff;
+    cursor:pointer;
   }
-  .btn:hover{background:var(--navy-light);}
-  .btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--border);}
-  .btn.secondary:hover{background:#EFF3F7;}
-
-  .quickAdd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-  .quickAdd input{
-    border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:12.5px;font-family:inherit;
+  .btn:hover{opacity:0.9;}
+  .btn.secondary{
+    background:#fff;
+    color:var(--navy);
   }
-
-  table.grid{width:100%;border-collapse:collapse;font-size:12.5px;}
-  table.grid thead th{
-    background:#EEF2F6;color:var(--navy);font-size:10.5px;text-transform:uppercase;
-    padding:6px 8px;text-align:center;border:1px solid var(--border);white-space:nowrap;
+  .btn.print{
+    background:var(--orange);
+    border-color:var(--orange);
   }
-  table.grid tbody td{border:1px solid var(--border);padding:0;text-align:center;}
-  table.grid tbody tr:nth-child(even){background:#FAFBFC;}
-  table.grid td input{
-    border:none;background:transparent;width:100%;padding:7px 8px;font-size:12.5px;
-    font-family:inherit;text-align:center;
+  #saveBtn{
+    background:var(--green);
+    border-color:var(--green);
   }
-  table.grid td.artCell input{text-align:left;font-weight:bold;color:var(--navy);}
-  table.grid td.formaCell input{text-align:left;}
-  table.grid td.listaCell input{background:var(--input-bg);text-align:right;}
-  table.grid td.descCell input{background:var(--input-bg);}
-  table.grid td.descCell.disabled{background:#E9ECEF;}
-  table.grid td.descCell.disabled input{background:#E9ECEF;color:#9AA3AF;cursor:not-allowed;}
-  table.grid td.finalCell{background:var(--calc-bg);}
-  table.grid td.finalCell input{font-weight:bold;color:var(--green);text-align:right;pointer-events:none;}
-  td.rmCell{width:30px;}
-  td.rmCell button{background:none;border:none;color:#B00020;cursor:pointer;font-size:13px;}
-
-  .legendRow{font-size:11px;color:var(--muted);margin:8px 0 4px;display:flex;gap:18px;flex-wrap:wrap;}
-  .legendRow span{display:inline-flex;align-items:center;gap:5px;}
-  .legendRow i{width:11px;height:11px;border-radius:2px;display:inline-block;border:1px solid var(--border);}
-
-  /* ---------- Resumen tipo "Cliente Premium" ---------- */
+  #saveHint{
+    font-size:12px;
+    color:var(--muted);
+    margin-left:8px;
+  }
+  table.grid{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  table.grid th{
+    background:var(--navy);
+    color:#fff;
+    text-align:left;
+    padding:8px 6px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  th.descHeadCell{
+    padding:4px 6px;
+  }
+  table.grid th input.descHeadInput{
+    width:100%;
+    min-width:140px;
+    background:transparent;
+    border:1px dashed transparent;
+    color:#fff;
+    font-weight:700;
+    font-size:12px;
+    font-family:inherit;
+    padding:4px 5px;
+    border-radius:4px;
+  }
+  table.grid th input.descHeadInput:hover{
+    border-color:rgba(255,255,255,0.5);
+  }
+  table.grid th input.descHeadInput:focus{
+    outline:none;
+    border-color:#fff;
+    background:rgba(255,255,255,0.15);
+  }
+  table.grid td{
+    border:1px solid var(--border);
+    padding:2px;
+  }
+  table.grid td input, table.grid td select{
+    width:100%;
+    border:none;
+    background:transparent;
+    padding:6px 6px;
+  }
+  table.grid td input:focus, table.grid td select:focus{
+    outline:2px solid var(--blue);
+    outline-offset:-2px;
+    background:#fff;
+  }
+  .artCell input{min-width:110px;}
+  .qtyCell input{min-width:60px;text-align:center;}
+  .formaCell select{min-width:150px;}
+  .listaCell input{min-width:80px;text-align:right;}
+  .descCell input{min-width:60px;text-align:right;}
+  .descCell.disabled{background:var(--gray-bg);}
+  .descCell.disabled input{background:var(--gray-bg);color:#9aa3ab;cursor:not-allowed;}
+  .finalCell input{
+    min-width:90px;
+    text-align:right;
+    font-weight:700;
+    background:var(--calc-bg)!important;
+    color:var(--navy);
+  }
+  .rmCell{text-align:center;}
+  .rmCell button{
+    border:none;
+    background:transparent;
+    color:#c0392b;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .legendRow{
+    display:flex;
+    gap:16px;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:8px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .legendRow .swatch{
+    display:inline-block;
+    width:12px;
+    height:12px;
+    background:var(--gray-bg);
+    border:1px solid var(--border);
+    border-radius:3px;
+    vertical-align:middle;
+    margin-right:4px;
+  }
+  .gridActions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:12px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .descHeadTools{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    margin-top:2px;
+    font-weight:400;
+  }
+  .descHeadCanje{
+    font-size:10px;
+    color:rgba(255,255,255,0.75);
+    display:flex;
+    align-items:center;
+    gap:3px;
+    white-space:nowrap;
+    cursor:pointer;
+  }
+  .descHeadCanje input{
+    margin:0;
+    cursor:pointer;
+  }
+  .descHeadRemove{
+    border:none;
+    background:transparent;
+    color:rgba(255,255,255,0.75);
+    cursor:pointer;
+    font-size:12px;
+    padding:0 2px;
+    line-height:1;
+  }
+  .descHeadRemove:hover{color:#fff;}
+  .addColBtn{
+    border:1px dashed rgba(255,255,255,0.5);
+    background:transparent;
+    color:#fff;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:700;
+    width:26px;
+    height:26px;
+    border-radius:6px;
+    line-height:1;
+  }
+  .addColBtn:hover{
+    background:rgba(255,255,255,0.15);
+  }
   .resumenWrap{
-    background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--border);
-    box-shadow:0 1px 4px rgba(0,0,0,.06);margin-top:8px;
+    max-width:1200px;
+    margin:0 auto 16px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px;
+  }
+  .titleBar{margin-bottom:14px;}
+  .titleBar input{
+    width:100%;
+    font-size:22px;
+    font-weight:800;
+    color:var(--navy);
+    text-align:center;
+    border:1px dashed transparent;
+    padding:8px;
+    background:transparent;
+  }
+  .titleBar input:hover, .titleBar input:focus{
+    border-color:var(--border);
+    outline:none;
   }
   .resumenMeta{
-    display:flex;gap:26px;flex-wrap:wrap;padding:10px 20px;background:#F7F9FB;
-    border-bottom:1px solid var(--border);
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+    font-size:13px;
   }
-  .resumenMeta label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:2px;}
-  .resumenMeta input{border:none;border-bottom:1px dashed #B7C0CC;background:transparent;
-    font-size:12.5px;font-family:inherit;padding:2px 0;min-width:150px;}
-  .resumenMeta input:focus{outline:none;border-bottom:1px solid var(--navy);}
-
-  .titleBar{
-    background:var(--navy);padding:14px 20px;text-align:center;
+  .resumenMeta label{
+    color:var(--muted);
+    display:block;
+    font-size:11px;
+    margin-bottom:3px;
   }
-  .titleBar input{
-    background:transparent;border:none;color:#fff;font-size:20px;font-weight:900;
-    letter-spacing:.03em;text-align:center;font-family:inherit;width:100%;text-transform:uppercase;
+  table.resumenTable{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
   }
-  .titleBar input::placeholder{color:#AEB9C9;}
-
-  table.resumenTable{width:100%;border-collapse:collapse;}
-  table.resumenTable thead td{
-    padding:12px 10px;text-align:center;color:#fff;font-weight:bold;font-size:12px;
-    text-transform:uppercase;letter-spacing:.02em;vertical-align:middle;
+  table.resumenTable th, table.resumenTable td{
+    border:1px solid var(--border);
+    padding:10px 8px;
   }
-  table.resumenTable thead td.prodHeadCell{
-    background:var(--navy);text-align:left;padding-left:18px;
+  .prodHeadCell, .qtyHeadCell{
+    background:var(--navy);
+    color:#fff;
+    text-align:left;
   }
-  table.resumenTable thead .icon{
-    display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
-    background:rgba(255,255,255,.25);border-radius:50%;margin-bottom:4px;font-size:13px;
+  .valCell{
+    color:#fff;
+    text-align:center;
+    font-weight:600;
   }
-  table.resumenTable thead td .headLabel{display:block;}
-
-  table.resumenTable tbody td{
-    padding:14px 12px;text-align:center;border-bottom:1px solid var(--border);font-size:19px;font-weight:800;
+  th.valCell, td.valCell.header{
+    text-align:center;
   }
-  table.resumenTable tbody td.prodCell{
-    text-align:left;padding-left:18px;font-size:14px;font-weight:bold;color:var(--navy);
+  .icon{margin-right:4px;}
+  .prodCell{
+    background:#fafbfc;
   }
-  table.resumenTable tbody td.prodCell .leaf{color:var(--green);font-size:11px;margin-left:3px;}
-  table.resumenTable tbody td.prodCell .uline{
-    display:inline-block;border-bottom:2px solid var(--green);padding-bottom:2px;
+  .leaf{margin-right:4px;}
+  .uline{
+    text-decoration:underline;
+    text-decoration-color:var(--green);
+    font-weight:600;
+    color:var(--navy);
   }
-  table.resumenTable tbody td.valCell span{
-    display:inline-block;border-bottom:3px solid var(--accent, var(--green));padding-bottom:3px;
+  .qtyCol{
+    text-align:center;
+    font-weight:600;
+    color:var(--navy);
   }
-  table.resumenTable tbody td.valCell .note{
-    display:block;font-size:9.5px;font-weight:normal;color:var(--muted);margin-top:5px;
-    line-height:1.3;font-style:italic;
+  td.valCell{
+    background:#fff;
+    color:#1c2732;
+    text-align:center;
+    font-weight:700;
   }
-  table.resumenTable tbody tr:nth-child(even){background:#F7F9FB;}
-
-  .actions{text-align:center;margin:20px 0 4px;}
-  .btn.print{background:var(--green);font-size:14px;padding:10px 18px;}
-  .btn.print:hover{background:#256328;}
-
-  .scrollX{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .note{
+    display:block;
+    font-size:10.5px;
+    font-weight:400;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .scrollX{
+    overflow-x:auto;
+  }
   .scrollX table{min-width:760px;}
-  table.resumenTable{min-width:680px;}
-
-  @media (max-width:640px){
-    body{padding:10px;font-size:12.5px;}
-    .app-header h1{font-size:16px;}
-    .panel{padding:10px;}
-    .titleBar input{font-size:16px;}
-    table.resumenTable tbody td{font-size:15px;padding:10px 8px;}
-    table.resumenTable thead td{padding:8px 6px;font-size:10px;}
-    table.resumenTable thead td.prodHeadCell{padding-left:10px;}
-    table.resumenTable tbody td.prodCell{padding-left:10px;font-size:12.5px;}
-    .resumenMeta{gap:14px;padding:8px 12px;}
-    .resumenMeta input{min-width:110px;}
-    .quickAdd, .inline-add{flex-direction:column;align-items:stretch;}
+  .actions{
+    max-width:1200px;
+    margin:0 auto 40px;
+    text-align:center;
   }
-
+  @media (max-width:640px){
+    body{padding:12px;}
+    .app-header h1{font-size:20px;}
+    .panel, .resumenWrap{padding:12px;}
+    .titleBar input{font-size:17px;}
+    .resumenMeta{gap:10px;}
+  }
   @media print{
     body{background:#fff;padding:0;}
-    .no-print{display:none !important;}
-    .resumenWrap{border:none;box-shadow:none;border-radius:0;}
-    .resumenMeta input, .titleBar input{border:none !important;}
-    .page{max-width:100%;}
-    .scrollX{overflow:visible !important;}
+    .no-print{display:none!important;}
+    .panel, .resumenWrap{
+      border:none;
+      box-shadow:none;
+      padding:0;
+      max-width:none;
+    }
+    table.grid, table.resumenTable{font-size:11px;}
+    .scrollX{overflow:visible!important;}
+    .scrollX table{min-width:0;}
     @page{size:landscape;margin:12mm;}
   }
 </style>
 </head>
 <body>
-<div class="page">
 
-  <div class="app-header no-print">
-    <h1>Lista de precios</h1>
-    <p>Cargá cada artículo una vez por forma de pago (el precio LISTA puede variar entre formas de pago). Abajo se arma sola la tabla prolija para imprimir — tocá el título para cambiarle el nombre.</p>
+<div class="app-header no-print">
+  <h1>Lista de precios</h1>
+  <p>Cargá los artículos, elegí la forma de pago y los descuentos se aplican en cascada. La tabla de abajo se arma sola, lista para imprimir o mandarle al cliente.</p>
+</div>
+
+<div class="panel no-print">
+  <h2>Cotizaciones guardadas (una solapa por cliente)</h2>
+  <p class="hint">Hacé doble clic sobre una solapa para renombrarla.</p>
+  <div class="chips" id="quoteTabs"></div>
+  <div class="row-flex">
+    <button class="btn secondary" onclick="newQuote()">+ Nueva cotización</button>
+    <button class="btn" id="saveBtn" onclick="manualSave()">💾 Guardar cambios</button>
+    <span id="saveHint"></span>
   </div>
+</div>
 
-  <div class="panel no-print">
-    <h2>Cotizaciones guardadas (una solapa por cliente)</h2>
-    <div class="chips" id="quoteTabs"></div>
-    <div class="inline-add">
-      <button class="btn secondary" onclick="newQuote()">+ Nueva cotización</button>
-      <span id="saveHint" style="font-size:11px;color:var(--muted);align-self:center;"></span>
-    </div>
+<div class="panel no-print">
+  <h2>Formas de pago</h2>
+  <div class="chips" id="formasChips"></div>
+  <div class="row-flex">
+    <input type="text" id="newForma" placeholder="Nueva forma de pago" onkeydown="if(event.key==='Enter')addForma()">
+    <button class="btn secondary" onclick="addForma()">+ Agregar</button>
   </div>
+</div>
 
-  <div class="panel no-print">
-    <h2>Formas de pago</h2>
-    <div class="chips" id="formasChips"></div>
-    <div class="inline-add">
-      <input type="text" id="newFormaInput" placeholder="Nueva forma de pago (ej: CANJE JULIO 27)">
-      <button class="btn secondary" onclick="addForma()">+ Agregar</button>
-    </div>
+<div class="panel no-print">
+  <h2>Alta rápida de artículo</h2>
+  <div class="row-flex">
+    <input type="text" id="qaArticulo" placeholder="Nombre del artículo" onkeydown="if(event.key==='Enter')quickAdd()">
+    <button class="btn secondary" onclick="quickAdd()">+ Agregar artículo</button>
   </div>
+</div>
 
-  <div class="panel no-print">
-    <h2>Alta rápida de artículo</h2>
-    <div class="quickAdd">
-      <input type="text" id="qaArticulo" placeholder="Nombre del artículo">
-      <button class="btn" onclick="quickAdd()">+ Agregar en todas las formas de pago</button>
-    </div>
-  </div>
-
-  <div class="panel no-print">
-    <h2>Detalle / carga</h2>
-    <div class="scrollX">
+<div class="panel no-print">
+  <h2>Detalle / carga</h2>
+  <div class="scrollX">
     <table class="grid">
-      <thead>
-        <tr>
-          <th>Artículo</th>
-          <th>Forma de Pago</th>
-          <th>Precio Lista</th>
-          <th>Desc. Forma de Pago (%)</th>
-          <th>Desc. DOA (%)</th>
-          <th>Desc. FOCO (%)</th>
-          <th>Desc. Sobreprecio Canje (%)</th>
-          <th>Precio Final</th>
-          <th></th>
-        </tr>
-      </thead>
+      <thead id="gridHead"></thead>
       <tbody id="gridBody"></tbody>
     </table>
-    </div>
-    <div class="legendRow">
-      <span><i style="background:var(--input-bg);"></i> celdas que completás vos</span>
-      <span><i style="background:var(--calc-bg);"></i> precio final, se calcula solo</span>
-    </div>
-    <button class="btn secondary" onclick="addBlankRow()">+ Fila</button>
-    <button class="btn" id="saveBtn" onclick="manualSave()">💾 Guardar cambios</button>
   </div>
+  <div class="legendRow">
+    <span><span class="swatch"></span>Casillero gris: descuento exclusivo de canje, no aplica a esta forma de pago.</span>
+    <span>Tip: usá las flechas del teclado para moverte entre celdas.</span>
+  </div>
+  <div class="gridActions">
+    <button class="btn secondary" onclick="addBlankRow()">+ Fila</button>
+  </div>
+</div>
 
-  <div class="resumenWrap" id="resumenWrap">
-    <div class="titleBar">
-      <input id="quoteTitle" type="text" value="CLIENTE PREMIUM" placeholder="Título de la tabla" oninput="onMetaChange()">
+<div class="resumenWrap">
+  <div class="titleBar">
+    <input type="text" id="quoteTitle" value="CLIENTE PREMIUM" oninput="onMetaChange()">
+  </div>
+  <div class="resumenMeta">
+    <div>
+      <label>Cliente</label>
+      <input type="text" id="clientName" oninput="onMetaChange()">
     </div>
-    <div class="resumenMeta">
-      <div><label>Cliente</label><input id="clientName" type="text" placeholder="Nombre del cliente" oninput="onMetaChange()"></div>
-      <div><label>Fecha</label><input id="quoteDate" type="date" oninput="onMetaChange()"></div>
-      <div><label>Válido hasta</label><input id="validUntil" type="date" oninput="onMetaChange()"></div>
+    <div>
+      <label>Fecha</label>
+      <input type="date" id="quoteDate" oninput="onMetaChange()">
     </div>
-    <div class="scrollX">
+    <div>
+      <label>Válido hasta</label>
+      <input type="date" id="validUntil" oninput="onMetaChange()">
+    </div>
+  </div>
+  <div class="scrollX">
     <table class="resumenTable">
       <thead id="resumenHead"></thead>
       <tbody id="resumenBody"></tbody>
     </table>
-    </div>
   </div>
+</div>
 
-  <div class="actions no-print">
-    <button class="btn print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
-  </div>
-
+<div class="actions no-print">
+  <button class="btn print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
 </div>
 
 <script>
 let nextId = 1;
 const uid = () => nextId++;
 
-const DEFAULT_FORMAS = ['CONTADO', 'TARJETAS', 'CANJE DISPONIBLE', 'CANJE FEB 27', 'CANJE MAYO 27'];
-function isCanjeLabel(label){ return (label || '').toLowerCase().includes('canje'); }
+const DEFAULT_FORMAS = ['CONTADO','TARJETAS','CANJE DISPONIBLE','CANJE FEB 27','CANJE MAYO 27'];
+const DEFAULT_DISCOUNT_COLS = [
+  {id:'pago', label:'Desc. Forma de Pago (%)', canjeOnly:false},
+  {id:'doa', label:'Desc. DOA (%)', canjeOnly:false},
+  {id:'foco', label:'Desc. FOCO (%)', canjeOnly:false},
+  {id:'sobre', label:'Desc. Sobreprecio Canje (%)', canjeOnly:true}
+];
+
+function isCanjeLabel(label){ return (label||'').toLowerCase().includes('canje'); }
 
 let formasDePago = [...DEFAULT_FORMAS];
+let discountCols = DEFAULT_DISCOUNT_COLS.map(c=>({...c}));
 let rows = [];
 
 function seedRows(){
-  const arts = [
-    {articulo:'CRIPTON', lista:36.00},
-    {articulo:'XPRO', lista:57.00},
+  rows = [];
+  const articulos = [
+    {nombre:'CRIPTON', lista:36, cantidad:20},
+    {nombre:'XPRO', lista:57, cantidad:15}
   ];
-  const out = [];
-  arts.forEach(a => {
-    formasDePago.forEach((f,i) => {
-      if (i === 0){
-        // ejemplo CONTADO: sin sobreprecio (no es canje)
-        out.push({id:uid(), articulo:a.articulo, formaPago:f, lista:a.lista, pago:5, doa:13, foco:3, sobre:0});
-      } else if (isCanjeLabel(f) && f.toLowerCase().includes('disponible')){
-        // ejemplo CANJE DISPONIBLE: con sobreprecio, para mostrar el comentario
-        out.push({id:uid(), articulo:a.articulo, formaPago:f, lista:a.lista, pago:4, doa:13, foco:3, sobre:7});
-      } else {
-        out.push({id:uid(), articulo:a.articulo, formaPago:f, lista:null, pago:null, doa:null, foco:null, sobre:null});
+  articulos.forEach(art=>{
+    formasDePago.forEach((forma, idx)=>{
+      const r = {id:uid(), articulo:art.nombre, cantidad:art.cantidad, formaPago:forma, lista:art.lista};
+      discountCols.forEach(c=>{ r[c.id] = null; });
+      if(idx === 0){
+        r.pago = 5; r.doa = 13; r.foco = 3; r.sobre = 0;
+      } else if(forma === 'CANJE DISPONIBLE'){
+        r.pago = 4; r.doa = 13; r.foco = 3; r.sobre = 7;
       }
+      rows.push(r);
     });
   });
-  return out;
 }
 
-// ---------- múltiples cotizaciones guardadas (una solapa por cliente) ----------
+/* ---------- almacenamiento / multi-cotización ---------- */
 const STORAGE_KEY = 'cotizadorPrecios_quotes_v1';
-const OLD_STORAGE_KEY = 'cotizadorPrecios_v1'; // versión anterior, una sola cotización
-
-let quotes = {};      // {id: {id, clientName, quoteDate, validUntil, quoteTitle, formasDePago, rows}}
-let quoteOrder = [];  // orden de las solapas
+const OLD_STORAGE_KEY = 'cotizadorPrecios_v1';
+let quotes = {};
+let quoteOrder = [];
 let activeId = null;
 
-function newQuoteId(){ return 'q_' + Date.now() + '_' + Math.floor(Math.random()*10000); }
+function newQuoteId(){ return 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
 
 function snapshotActiveIntoStore(){
-  if (!activeId || !quotes[activeId]) return;
-  quotes[activeId].formasDePago = formasDePago;
-  quotes[activeId].rows = rows;
-  quotes[activeId].quoteTitle = document.getElementById('quoteTitle').value;
-  quotes[activeId].clientName = document.getElementById('clientName').value;
-  quotes[activeId].quoteDate = document.getElementById('quoteDate').value;
-  quotes[activeId].validUntil = document.getElementById('validUntil').value;
+  if(!activeId) return;
+  const existing = quotes[activeId] || {};
+  quotes[activeId] = {
+    id: activeId,
+    name: existing.name || 'Sin nombre',
+    title: document.getElementById('quoteTitle').value || 'CLIENTE PREMIUM',
+    clientName: document.getElementById('clientName').value || '',
+    quoteDate: document.getElementById('quoteDate').value || '',
+    validUntil: document.getElementById('validUntil').value || '',
+    formasDePago: [...formasDePago],
+    discountCols: discountCols.map(c=>({...c})),
+    rows: rows.map(r=>({...r}))
+  };
+}
+
+function persistQuotesRaw(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({quotes, quoteOrder, activeId}));
+    return true;
+  }catch(e){ return false; }
 }
 
 function persist(){
-  snapshotActiveIntoStore();
   try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({activeId, nextId, quoteOrder, quotes}));
+    snapshotActiveIntoStore();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({quotes, quoteOrder, activeId}));
     const hint = document.getElementById('saveHint');
-    if (hint) hint.textContent = 'Guardado ' + new Date().toLocaleTimeString('es-AR');
+    if(hint) hint.textContent = 'Guardado ' + new Date().toLocaleTimeString('es-AR');
     return true;
   }catch(e){
     const hint = document.getElementById('saveHint');
-    if (hint) hint.textContent = 'No se pudo guardar (¿modo privado/incógnito?)';
+    if(hint) hint.textContent = 'No se pudo guardar';
     return false;
   }
 }
@@ -334,101 +579,111 @@ function persist(){
 function manualSave(){
   const ok = persist();
   const btn = document.getElementById('saveBtn');
-  if (!btn) return;
   const original = '💾 Guardar cambios';
   btn.textContent = ok ? '✓ Guardado' : '⚠ No se pudo guardar';
-  setTimeout(() => { btn.textContent = original; }, 1600);
-  if (!ok) alert('No se pudo guardar en este navegador. Si estás en una ventana privada/incógnito, probá en una ventana normal.');
+  setTimeout(()=>{ btn.textContent = original; }, 1600);
+  if(!ok) alert('No se pudo guardar. Puede que el almacenamiento del navegador esté lleno o bloqueado.');
 }
 
 function loadAll(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) return false;
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return false;
     const data = JSON.parse(raw);
-    if (!data || !data.quotes || !data.activeId) return false;
-    quotes = data.quotes;
-    quoteOrder = (data.quoteOrder && data.quoteOrder.length) ? data.quoteOrder : Object.keys(quotes);
-    quoteOrder = quoteOrder.filter(id => quotes[id]);
-    if (!quoteOrder.length) return false;
-    activeId = quotes[data.activeId] ? data.activeId : quoteOrder[0];
-    nextId = data.nextId || 1;
+    quotes = data.quotes || {};
+    quoteOrder = data.quoteOrder || Object.keys(quotes);
+    activeId = data.activeId || quoteOrder[0];
+    if(!activeId || !quotes[activeId]) return false;
+    quoteOrder.forEach(id=>{
+      const q = quotes[id];
+      if(!q) return;
+      if(!q.name) q.name = 'Sin nombre';
+      if(!q.title) q.title = 'CLIENTE PREMIUM';
+      if(!q.formasDePago || !q.formasDePago.length) q.formasDePago = [...DEFAULT_FORMAS];
+      if(!q.discountCols || !q.discountCols.length) q.discountCols = DEFAULT_DISCOUNT_COLS.map(c=>({...c}));
+      (q.rows||[]).forEach(r=>{
+        if(r.cantidad === undefined) r.cantidad = null;
+        q.discountCols.forEach(c=>{ if(r[c.id] === undefined) r[c.id] = null; });
+        if(r.id >= nextId) nextId = r.id + 1;
+      });
+    });
     return true;
   }catch(e){ return false; }
 }
 
 function migrateOld(){
+  const raw = localStorage.getItem(OLD_STORAGE_KEY);
+  if(!raw) return false;
   try{
-    const raw = localStorage.getItem(OLD_STORAGE_KEY);
-    if (!raw) return false;
     const data = JSON.parse(raw);
-    if (!data || !Array.isArray(data.rows) || !data.rows.length) return false;
     const id = newQuoteId();
-    quotes = { [id]: {
-      id, clientName:'', quoteDate:'', validUntil:'',
-      quoteTitle: data.quoteTitle || 'CLIENTE PREMIUM',
+    const oldRows = (data.rows || []).map(r=>({...r, cantidad: (r.cantidad !== undefined ? r.cantidad : null)}));
+    oldRows.forEach(r=>{ if(r.id >= nextId) nextId = r.id + 1; });
+    quotes = {};
+    quotes[id] = {
+      id,
+      name: 'Sin nombre',
+      title: data.quoteTitle || 'CLIENTE PREMIUM',
+      clientName: data.clientName || '',
+      quoteDate: data.quoteDate || '',
+      validUntil: data.validUntil || '',
       formasDePago: (data.formasDePago && data.formasDePago.length) ? data.formasDePago : [...DEFAULT_FORMAS],
-      rows: data.rows,
-    }};
+      discountCols: DEFAULT_DISCOUNT_COLS.map(c=>({...c})),
+      rows: oldRows
+    };
     quoteOrder = [id];
     activeId = id;
-    nextId = data.nextId || (Math.max(0, ...data.rows.map(r => r.id)) + 1);
-    localStorage.removeItem(OLD_STORAGE_KEY);
+    persistQuotesRaw();
     return true;
   }catch(e){ return false; }
 }
 
 function createFirstQuote(){
-  formasDePago = [...DEFAULT_FORMAS];
-  const seeded = seedRows();
   const id = newQuoteId();
-  quotes = { [id]: {
-    id, clientName:'', quoteDate:'', validUntil:'',
-    quoteTitle:'CLIENTE PREMIUM', formasDePago, rows: seeded,
-  }};
+  formasDePago = [...DEFAULT_FORMAS];
+  discountCols = DEFAULT_DISCOUNT_COLS.map(c=>({...c}));
+  seedRows();
+  quotes = {};
+  quotes[id] = {
+    id, name:'Sin nombre', title:'CLIENTE PREMIUM', clientName:'', quoteDate:'', validUntil:'',
+    formasDePago:[...formasDePago], discountCols: discountCols.map(c=>({...c})), rows: rows.map(r=>({...r}))
+  };
   quoteOrder = [id];
   activeId = id;
-}
-
-if (!loadAll()){
-  if (!migrateOld()) createFirstQuote();
+  persistQuotesRaw();
 }
 
 function loadQuoteIntoUI(id){
   const q = quotes[id];
-  if (!q) return;
+  if(!q) return;
   activeId = id;
-  formasDePago = q.formasDePago && q.formasDePago.length ? q.formasDePago : [...DEFAULT_FORMAS];
-  rows = q.rows || [];
-  document.getElementById('quoteTitle').value = q.quoteTitle || 'CLIENTE PREMIUM';
+  formasDePago = [...q.formasDePago];
+  discountCols = q.discountCols.map(c=>({...c}));
+  rows = q.rows.map(r=>({...r}));
+  document.getElementById('quoteTitle').value = q.title || 'CLIENTE PREMIUM';
   document.getElementById('clientName').value = q.clientName || '';
-  document.getElementById('quoteDate').value = q.quoteDate || new Date().toISOString().slice(0,10);
+  document.getElementById('quoteDate').value = q.quoteDate || '';
   document.getElementById('validUntil').value = q.validUntil || '';
+  renderTabs();
   renderChips();
+  renderGridHead();
   renderGrid();
   renderResumen();
-  renderTabs();
 }
 
 function switchQuote(id){
-  if (id === activeId) return;
+  if(id === activeId) return;
   snapshotActiveIntoStore();
-  loadQuoteIntoUI(id);
   persist();
+  loadQuoteIntoUI(id);
 }
 
 function newQuote(){
   snapshotActiveIntoStore();
-  const base = quotes[activeId];
   const id = newQuoteId();
   quotes[id] = {
-    id,
-    clientName: '',
-    quoteDate: new Date().toISOString().slice(0,10),
-    validUntil: '',
-    quoteTitle: base ? base.quoteTitle : 'CLIENTE PREMIUM',
-    formasDePago: base ? [...base.formasDePago] : [...DEFAULT_FORMAS],
-    rows: base ? base.rows.map(r => ({...r, id: uid()})) : [],
+    id, name:'Sin nombre', title:'CLIENTE PREMIUM', clientName:'', quoteDate:'', validUntil:'',
+    formasDePago:[...DEFAULT_FORMAS], discountCols: DEFAULT_DISCOUNT_COLS.map(c=>({...c})), rows: []
   };
   quoteOrder.push(id);
   loadQuoteIntoUI(id);
@@ -436,100 +691,164 @@ function newQuote(){
 }
 
 function deleteQuote(id, ev){
-  if (ev) ev.stopPropagation();
-  if (quoteOrder.length <= 1){
-    alert('No podés borrar la única cotización que tenés. Creá otra primero si querés reemplazarla.');
-    return;
-  }
-  if (!confirm('¿Borrar esta cotización guardada? No se puede deshacer.')) return;
+  if(ev) ev.stopPropagation();
+  if(quoteOrder.length <= 1){ alert('Debe quedar al menos una cotización.'); return; }
+  if(!confirm('¿Eliminar esta cotización?')) return;
+  quoteOrder = quoteOrder.filter(x=>x!==id);
   delete quotes[id];
-  quoteOrder = quoteOrder.filter(x => x !== id);
-  if (activeId === id){
-    loadQuoteIntoUI(quoteOrder[0]);
-  } else {
-    renderTabs();
+  if(activeId === id){
+    activeId = quoteOrder[0];
+    loadQuoteIntoUI(activeId);
   }
   persist();
+  renderTabs();
 }
 
 function renderTabs(){
-  const el = document.getElementById('quoteTabs');
-  if (!el) return;
-  el.innerHTML = quoteOrder.map(id => {
+  const wrap = document.getElementById('quoteTabs');
+  wrap.innerHTML = quoteOrder.map(id=>{
     const q = quotes[id];
-    if (!q) return '';
-    const label = escHtml(q.clientName && q.clientName.trim() ? q.clientName : 'Sin nombre');
-    const active = id === activeId;
-    return `<div class="chip${active ? ' active' : ''}">
-      <span onclick="switchQuote('${id}')" ondblclick="renameQuote('${id}', event)" title="Doble clic para renombrar" style="cursor:pointer;">${label}</span>
-      <button onclick="deleteQuote('${id}', event)" title="Eliminar cotización">✕</button>
-    </div>`;
+    if(!q) return '';
+    const active = id===activeId ? ' active' : '';
+    return `<span class="chip${active}" onclick="switchQuote('${id}')" ondblclick="renameQuote('${id}', event)">${escHtml(q.name)} <button class="chip-x" onclick="deleteQuote('${id}', event)">×</button></span>`;
   }).join('');
 }
 
 function renameQuote(id, ev){
-  if (ev) ev.stopPropagation();
+  if(ev) ev.stopPropagation();
   const q = quotes[id];
-  if (!q) return;
-  const name = prompt('Nombre del cliente para esta cotización:', q.clientName || '');
-  if (name === null) return; // cancelado
-  q.clientName = name.trim();
-  if (id === activeId) document.getElementById('clientName').value = q.clientName;
+  if(!q) return;
+  const name = prompt('Nombre de la cotización:', q.name || '');
+  if(name === null) return;
+  q.name = name.trim() || 'Sin nombre';
   renderTabs();
   persist();
 }
 
-function onMetaChange(){
-  persist();
-  renderTabs();
-}
+function onMetaChange(){ persist(); }
+
+/* ---------- cálculo ---------- */
+function pct(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
 
 function fmtMoney(n){
-  if (n === null || n === undefined || isNaN(n)) return '';
+  if(isNaN(n)) n = 0;
   return n.toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2});
 }
-function pct(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+
 function fmtPct(n){
   const r = Math.round(n*100)/100;
-  return r % 1 === 0 ? String(r) : r.toString().replace('.', ',');
-}
-function finalPrice(r){
-  const l = parseFloat(r.lista);
-  if (isNaN(l)) return NaN;
-  return l * (1 - pct(r.pago)/100) * (1 - pct(r.doa)/100) * (1 - pct(r.foco)/100) * (1 - pct(r.sobre)/100);
+  return r.toString().replace('.', ',');
 }
 
-// ---------- formas de pago management ----------
-function renderChips(){
-  const el = document.getElementById('formasChips');
-  el.innerHTML = formasDePago.map(f => `
-    <div class="chip">${escHtml(f)} <button onclick="removeForma('${escAttr(f)}')" title="Eliminar">✕</button></div>
-  `).join('');
+function finalPrice(r){
+  let v = parseFloat(r.lista) || 0;
+  discountCols.forEach(c=>{
+    v *= (1 - pct(r[c.id])/100);
+  });
+  return v;
 }
+
+/* ---------- formas de pago ---------- */
+function renderChips(){
+  const wrap = document.getElementById('formasChips');
+  wrap.innerHTML = formasDePago.map((f, idx)=>
+    `<span class="chip">${escHtml(f)} <button class="chip-x" onclick="removeFormaAt(${idx})">×</button></span>`
+  ).join('');
+}
+
 function addForma(){
-  const input = document.getElementById('newFormaInput');
-  const v = input.value.trim();
-  if (!v || formasDePago.includes(v)) return;
-  formasDePago.push(v);
+  const input = document.getElementById('newForma');
+  const name = (input.value || '').trim();
+  if(!name) return;
+  if(formasDePago.includes(name)){ input.value=''; return; }
+  formasDePago.push(name);
+  const articulos = [...new Set(rows.map(r=>r.articulo))];
+  articulos.forEach(art=>{
+    const sample = rows.find(r=>r.articulo===art);
+    const r = {id:uid(), articulo:art, cantidad: sample ? sample.cantidad : null, formaPago:name, lista: sample ? sample.lista : ''};
+    discountCols.forEach(c=>{ r[c.id] = null; });
+    rows.push(r);
+  });
   input.value = '';
   renderChips();
-  renderResumen();
-  persist();
-}
-function removeForma(f){
-  formasDePago = formasDePago.filter(x => x !== f);
-  renderChips();
+  renderGrid();
   renderResumen();
   persist();
 }
 
-// ---------- quick add ----------
+function removeFormaAt(idx){
+  const f = formasDePago[idx];
+  removeForma(f);
+}
+
+function removeForma(f){
+  if(formasDePago.length <= 1){ alert('Debe quedar al menos una forma de pago.'); return; }
+  if(!confirm(`¿Eliminar la forma de pago "${f}"? Se eliminarán sus filas cargadas.`)) return;
+  formasDePago = formasDePago.filter(x=>x!==f);
+  rows = rows.filter(r=>r.formaPago!==f);
+  renderChips();
+  renderGrid();
+  renderResumen();
+  persist();
+}
+
+/* ---------- columnas de descuento (editables desde la propia grilla) ---------- */
+function updateDiscountLabel(idx, value){
+  if(!discountCols[idx]) return;
+  discountCols[idx].label = value;
+  renderResumen();
+  persist();
+}
+
+function toggleCanjeOnly(idx, checked){
+  const c = discountCols[idx];
+  if(!c) return;
+  c.canjeOnly = checked;
+  if(checked){
+    rows.forEach(r=>{
+      if(!isCanjeLabel(r.formaPago)) r[c.id] = null;
+    });
+  }
+  renderGrid();
+  renderResumen();
+  persist();
+}
+
+function addDiscountColPrompt(){
+  const label = prompt('Nombre de la nueva columna de descuento:');
+  if(label === null) return;
+  const trimmed = label.trim();
+  if(!trimmed) return;
+  const id = 'disc_' + uid();
+  discountCols.push({id, label:trimmed, canjeOnly:false});
+  rows.forEach(r=>{ r[id] = null; });
+  renderGridHead();
+  renderGrid();
+  renderResumen();
+  persist();
+}
+
+function removeDiscountCol(idx){
+  if(discountCols.length <= 1){ alert('Debe quedar al menos una columna de descuento.'); return; }
+  const c = discountCols[idx];
+  if(!confirm(`¿Eliminar la columna "${c.label}"? Se perderán sus valores cargados.`)) return;
+  discountCols.splice(idx,1);
+  rows.forEach(r=>{ delete r[c.id]; });
+  renderGridHead();
+  renderGrid();
+  renderResumen();
+  persist();
+}
+
+/* ---------- artículos / filas ---------- */
 function quickAdd(){
   const input = document.getElementById('qaArticulo');
-  const name = input.value.trim();
-  if (!name) return;
-  formasDePago.forEach(f => {
-    rows.push({id:uid(), articulo:name, formaPago:f, lista:null, pago:null, doa:null, foco:null, sobre:null});
+  const name = (input.value || '').trim();
+  if(!name) return;
+  formasDePago.forEach(forma=>{
+    const r = {id:uid(), articulo:name, cantidad:null, formaPago:forma, lista:''};
+    discountCols.forEach(c=>{ r[c.id]=null; });
+    rows.push(r);
   });
   input.value = '';
   renderGrid();
@@ -537,139 +856,224 @@ function quickAdd(){
   persist();
 }
 
-// ---------- grid mutators ----------
-function updateField(id, field, value){
-  const r = rows.find(x => x.id === id); if(!r) return;
-  r[field] = (field === 'articulo' || field === 'formaPago') ? value : (value === '' ? null : parseFloat(value));
-  if (field === 'formaPago'){
-    const isCanje = isCanjeLabel(r.formaPago);
-    const sobreInput = document.getElementById('sobre_' + id);
-    if (sobreInput){
-      sobreInput.disabled = !isCanje;
-      const td = sobreInput.closest('td');
-      if (td) td.classList.toggle('disabled', !isCanje);
-      if (!isCanje){ r.sobre = null; sobreInput.value = ''; }
-    }
-  }
-  const el = document.getElementById('final_' + id);
-  if (el) el.value = fmtMoney(finalPrice(r));
-  renderResumen();
-  persist();
-}
 function addBlankRow(){
-  rows.push({id:uid(), articulo:'', formaPago: formasDePago[0] || '', lista:null, pago:null, doa:null, foco:null, sobre:null});
+  const r = {id:uid(), articulo:'', cantidad:null, formaPago: formasDePago[0] || '', lista:''};
+  discountCols.forEach(c=>{ r[c.id]=null; });
+  rows.push(r);
   renderGrid();
   persist();
+  const idx = rows.length - 1;
+  const el = document.querySelector(`[data-row="${idx}"][data-col="0"]`);
+  if(el) el.focus();
 }
+
 function removeRow(id){
-  rows = rows.filter(x => x.id !== id);
+  rows = rows.filter(x=>x.id!==id);
   renderGrid();
   renderResumen();
   persist();
 }
 
-const GRID_COLS = 7; // 0:articulo 1:formaPago 2:lista 3:pago 4:doa 5:foco 6:sobre
+function updateField(id, field, value){
+  const r = rows.find(x=>x.id===id);
+  if(!r) return;
 
-// ---------- navegación con flechas del teclado ----------
+  if(field === 'cantidad'){
+    const v = value === '' ? null : parseFloat(value);
+    rows.filter(x=>x.articulo===r.articulo).forEach(x=>{
+      x.cantidad = v;
+      const el = document.getElementById('qty_'+x.id);
+      if(el && el.value !== value) el.value = value;
+    });
+    renderResumen();
+    persist();
+    return;
+  }
+
+  if(field === 'formaPago'){
+    r.formaPago = value;
+    const canje = isCanjeLabel(value);
+    discountCols.forEach(c=>{
+      if(c.canjeOnly){
+        const cell = document.getElementById(c.id+'_'+r.id);
+        if(cell){
+          cell.disabled = !canje;
+          cell.closest('td').classList.toggle('disabled', !canje);
+          if(!canje){ cell.value=''; r[c.id]=null; }
+        }
+      }
+    });
+    const finalEl = document.getElementById('final_'+r.id);
+    if(finalEl) finalEl.value = fmtMoney(finalPrice(r));
+    renderResumen();
+    persist();
+    return;
+  }
+
+  r[field] = value;
+  const finalEl = document.getElementById('final_'+r.id);
+  if(finalEl) finalEl.value = fmtMoney(finalPrice(r));
+  renderResumen();
+  persist();
+}
+
+/* ---------- navegación por teclado ---------- */
+function gridColsCount(){ return 4 + discountCols.length; }
+
+function isCellDisabled(r, c){
+  const row = rows[r];
+  if(!row) return false;
+  if(c < 4) return false;
+  const col = discountCols[c-4];
+  if(!col) return false;
+  return !!(col.canjeOnly && !isCanjeLabel(row.formaPago));
+}
+
 function moveFocus(row, col, dRow, dCol){
+  const cols = gridColsCount();
   let r = row, c = col;
-  for (let i = 0; i < 30; i++){
-    c += dCol; r += dRow;
-    if (dCol !== 0){
-      if (c < 0){ c = GRID_COLS - 1; r -= 1; }
-      if (c >= GRID_COLS){ c = 0; r += 1; }
+  let guard = 0;
+  do{
+    c += dCol;
+    r += dRow;
+    if(c >= cols){ c = 0; r += 1; }
+    if(c < 0){ c = cols-1; r -= 1; }
+    if(r < 0) return;
+    if(r >= rows.length){
+      addBlankRow();
     }
-    if (r < 0) return;
-    if (r >= rows.length) addBlankRow();
-    if (r >= rows.length) return;
-    const el = document.querySelector(`.navCell[data-row="${r}"][data-col="${c}"]`);
-    if (el && !el.disabled){ el.focus(); if (el.select) el.select(); return; }
+    guard++;
+    if(guard > 60) return;
+  } while(isCellDisabled(r,c));
+  const el = document.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+  if(el){ el.focus(); if(el.select) el.select(); }
+}
+
+function gridKeyNav(e, row, col){
+  const key = e.key;
+  const el = e.target;
+  if(key === 'ArrowDown'){ e.preventDefault(); moveFocus(row,col,1,0); return; }
+  if(key === 'ArrowUp'){ e.preventDefault(); moveFocus(row,col,-1,0); return; }
+  if(key === 'ArrowRight'){
+    if(el.tagName === 'SELECT' || el.type === 'number'){ e.preventDefault(); moveFocus(row,col,0,1); return; }
+    if(el.selectionStart === el.value.length && el.selectionEnd === el.value.length){ e.preventDefault(); moveFocus(row,col,0,1); }
+    return;
+  }
+  if(key === 'ArrowLeft'){
+    if(el.tagName === 'SELECT' || el.type === 'number'){ e.preventDefault(); moveFocus(row,col,0,-1); return; }
+    if(el.selectionStart === 0 && el.selectionEnd === 0){ e.preventDefault(); moveFocus(row,col,0,-1); }
+    return;
   }
 }
-function gridKeyNav(e, row, col){
-  const el = e.target;
-  const isNumberInput = el.type === 'number';
-  if (e.key === 'ArrowUp'){ e.preventDefault(); moveFocus(row, col, -1, 0); return; }
-  if (e.key === 'ArrowDown'){ e.preventDefault(); moveFocus(row, col, 1, 0); return; }
-  if (e.key === 'ArrowLeft'){
-    if (isNumberInput || el.selectionStart === 0){ e.preventDefault(); moveFocus(row, col, 0, -1); }
-    return;
-  }
-  if (e.key === 'ArrowRight'){
-    if (isNumberInput || el.selectionEnd === String(el.value).length){ e.preventDefault(); moveFocus(row, col, 0, 1); }
-    return;
-  }
+
+/* ---------- render grilla ---------- */
+function renderGridHead(){
+  const head = document.getElementById('gridHead');
+  let html = '<tr><th>Artículo</th><th>Cantidad</th><th>Forma de Pago</th><th>Precio Lista</th>';
+  discountCols.forEach((c, idx)=>{
+    html += `<th class="descHeadCell">
+      <input type="text" class="descHeadInput" value="${escAttr(c.label)}" oninput="updateDiscountLabel(${idx}, this.value)" title="Hacé clic para editar el nombre de esta columna">
+      <div class="descHeadTools">
+        <label class="descHeadCanje" title="Beneficio exclusivo de canje"><input type="checkbox" ${c.canjeOnly?'checked':''} onchange="toggleCanjeOnly(${idx}, this.checked)"> canje</label>
+        <button class="descHeadRemove" onclick="removeDiscountCol(${idx})" title="Eliminar columna">✕</button>
+      </div>
+    </th>`;
+  });
+  html += `<th>Precio Final</th><th><button class="addColBtn" onclick="addDiscountColPrompt()" title="Agregar columna de descuento">+</button></th></tr>`;
+  head.innerHTML = html;
 }
 
 function renderGrid(){
   const body = document.getElementById('gridBody');
-  body.innerHTML = rows.map((r, idx) => {
-    const isCanje = isCanjeLabel(r.formaPago);
-    const nav = (col) => `class="navCell" data-row="${idx}" data-col="${col}" onkeydown="gridKeyNav(event,${idx},${col})"`;
-    return `
-    <tr>
-      <td class="artCell"><input type="text" ${nav(0)} value="${escAttr(r.articulo)}" oninput="updateField(${r.id},'articulo',this.value)"></td>
-      <td class="formaCell"><input type="text" ${nav(1)} value="${escAttr(r.formaPago)}" oninput="updateField(${r.id},'formaPago',this.value)"></td>
-      <td class="listaCell"><input type="number" step="0.01" ${nav(2)} value="${r.lista ?? ''}" oninput="updateField(${r.id},'lista',this.value)"></td>
-      <td class="descCell"><input type="number" step="0.01" ${nav(3)} value="${r.pago ?? ''}" oninput="updateField(${r.id},'pago',this.value)"></td>
-      <td class="descCell"><input type="number" step="0.01" ${nav(4)} value="${r.doa ?? ''}" oninput="updateField(${r.id},'doa',this.value)"></td>
-      <td class="descCell"><input type="number" step="0.01" ${nav(5)} value="${r.foco ?? ''}" oninput="updateField(${r.id},'foco',this.value)"></td>
-      <td class="descCell${isCanje ? '' : ' disabled'}"><input id="sobre_${r.id}" type="number" step="0.01" ${nav(6)} value="${r.sobre ?? ''}" ${isCanje ? '' : 'disabled'} oninput="updateField(${r.id},'sobre',this.value)"></td>
-      <td class="finalCell"><input id="final_${r.id}" type="text" value="${fmtMoney(finalPrice(r))}" tabindex="-1"></td>
-      <td class="rmCell"><button onclick="removeRow(${r.id})" title="Eliminar">✕</button></td>
-    </tr>
-  `;
+  body.innerHTML = rows.map((r, i)=>{
+    let html = '<tr>';
+    html += `<td class="artCell"><input class="navCell" data-row="${i}" data-col="0" type="text" value="${escAttr(r.articulo)}" onkeydown="gridKeyNav(event,${i},0)" oninput="updateField(${r.id},'articulo',this.value)"></td>`;
+    html += `<td class="qtyCell"><input id="qty_${r.id}" class="navCell" data-row="${i}" data-col="1" type="number" value="${r.cantidad ?? ''}" onkeydown="gridKeyNav(event,${i},1)" oninput="updateField(${r.id},'cantidad',this.value)"></td>`;
+    html += `<td class="formaCell"><select class="navCell" data-row="${i}" data-col="2" onkeydown="gridKeyNav(event,${i},2)" onchange="updateField(${r.id},'formaPago',this.value)">` +
+      formasDePago.map(f=>`<option value="${escAttr(f)}"${f===r.formaPago?' selected':''}>${escHtml(f)}</option>`).join('') +
+      `</select></td>`;
+    html += `<td class="listaCell"><input class="navCell" data-row="${i}" data-col="3" type="number" step="0.01" value="${r.lista ?? ''}" onkeydown="gridKeyNav(event,${i},3)" oninput="updateField(${r.id},'lista',this.value)"></td>`;
+    discountCols.forEach((c, ci)=>{
+      const col = 4 + ci;
+      const disabled = c.canjeOnly && !isCanjeLabel(r.formaPago);
+      html += `<td class="descCell${disabled?' disabled':''}"><input id="${c.id}_${r.id}" class="navCell" data-row="${i}" data-col="${col}" type="number" step="0.01" value="${r[c.id] ?? ''}" ${disabled?'disabled':''} onkeydown="gridKeyNav(event,${i},${col})" oninput="updateField(${r.id},'${c.id}',this.value)"></td>`;
+    });
+    html += `<td class="finalCell"><input id="final_${r.id}" type="text" readonly tabindex="-1" value="${fmtMoney(finalPrice(r))}"></td>`;
+    html += `<td class="rmCell"><button onclick="removeRow(${r.id})" title="Eliminar fila">✕</button></td>`;
+    html += '</tr>';
+    return html;
   }).join('');
 }
 
-// ---------- resumen (pivot bonito) ----------
-const PALETTE = ['#2E7D32', '#1565C0'];
+/* ---------- resumen para el cliente ---------- */
+const PALETTE = ['#2E7D32','#1565C0','#8e44ad','#c0392b','#16a085','#d68910'];
+
 function iconFor(label, idx){
-  const l = (label || '').toLowerCase();
-  if (l.includes('contado') || l.includes('cash') || l.includes('efectivo')) return '💲';
-  if (l.includes('tarj') || l.includes('card') || l.includes('plataforma')) return '💳';
-  if (l.includes('disponible')) return '🔄';
-  if (l.includes('canje') || l.includes('cje')) return '📅';
-  if (l.includes('tca') || l.includes('credito')) return '📦';
-  return ['💲','💳','📅','📦','🔄'][idx % 5];
+  const l = (label||'').toLowerCase();
+  if(l.includes('contado') || l.includes('cash') || l.includes('efectivo')) return '💲';
+  if(l.includes('tarj') || l.includes('card') || l.includes('plataforma')) return '💳';
+  if(l.includes('disponible')) return '🔄';
+  if(l.includes('canje') || l.includes('cje')) return '📅';
+  if(l.includes('tca') || l.includes('credito')) return '📦';
+  const emojis = ['🔹','🔸','⭐','✨'];
+  return emojis[idx % emojis.length];
 }
+
 function colorFor(idx){ return PALETTE[idx % PALETTE.length]; }
+
+function noteLabel(label){
+  return (label || '').replace(/^desc(uento)?\.?\s+/i,'').replace(/\(%\)\s*$/,'').trim().toLowerCase();
+}
 
 function renderResumen(){
   const head = document.getElementById('resumenHead');
   const body = document.getElementById('resumenBody');
 
-  const articulos = [];
-  rows.forEach(r => { if (r.articulo && !articulos.includes(r.articulo)) articulos.push(r.articulo); });
+  let headHtml = '<tr><th class="prodHeadCell">Producto</th><th class="qtyHeadCell">Cantidad</th>';
+  formasDePago.forEach((f, idx)=>{
+    headHtml += `<th class="valCell" style="background:${colorFor(idx)}"><span class="icon">${iconFor(f,idx)}</span>${escHtml(f)}</th>`;
+  });
+  headHtml += '</tr>';
+  head.innerHTML = headHtml;
 
-  head.innerHTML = '<tr>' +
-    '<td class="prodHeadCell">Producto</td>' +
-    formasDePago.map((f,i) => `
-      <td style="background:${colorFor(i)};">
-        <span class="icon">${iconFor(f,i)}</span>
-        <span class="headLabel">${escHtml(f)}</span>
-      </td>
-    `).join('') +
-  '</tr>';
-
-  body.innerHTML = articulos.map(art => {
-    const cells = formasDePago.map((f,i) => {
-      const r = rows.find(x => x.articulo === art && x.formaPago === f);
-      const v = r ? finalPrice(r) : NaN;
-      const txt = isNaN(v) ? '–' : fmtMoney(v);
+  const articulos = [...new Set(rows.map(r=>r.articulo).filter(Boolean))];
+  body.innerHTML = articulos.map(art=>{
+    const qtyRow = rows.find(x=>x.articulo===art && x.cantidad!=null && x.cantidad!=='');
+    const qty = qtyRow ? qtyRow.cantidad : '';
+    let rowHtml = `<tr><td class="prodCell"><span class="leaf">🌿</span><span class="uline">${escHtml(art)}</span></td><td class="qtyCol">${qty!==''&&qty!=null?qty:''}</td>`;
+    formasDePago.forEach(f=>{
+      const r = rows.find(x=>x.articulo===art && x.formaPago===f);
+      if(!r){ rowHtml += '<td class="valCell">-</td>'; return; }
+      const price = fmtMoney(finalPrice(r));
       let note = '';
-      if (r && f.toLowerCase().includes('canje') && r.sobre != null){
-        note = `<span class="note">considerando sobreprecio ${fmtPct(pct(r.sobre))}%</span>`;
+      if(isCanjeLabel(f)){
+        discountCols.filter(c=>c.canjeOnly).forEach(c=>{
+          if(r[c.id] != null && r[c.id] !== ''){
+            note += `<span class="note">considerando ${escHtml(noteLabel(c.label))} ${fmtPct(pct(r[c.id]))}%</span>`;
+          }
+        });
       }
-      return `<td class="valCell" style="--accent:${colorFor(i)};"><span>${txt}</span>${note}</td>`;
-    }).join('');
-    return `<tr><td class="prodCell"><span class="uline">${escHtml(art)}</span><span class="leaf">🍃</span></td>${cells}</tr>`;
+      rowHtml += `<td class="valCell">$${price}${note}</td>`;
+    });
+    rowHtml += '</tr>';
+    return rowHtml;
   }).join('');
 }
 
-function escHtml(s){ return String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
-function escAttr(s){ return escHtml(s).replace(/"/g,'&quot;'); }
+/* ---------- utilidades ---------- */
+function escHtml(s){
+  return String(s==null?'':s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+function escAttr(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
+/* ---------- init ---------- */
+if(!loadAll()){
+  if(!migrateOld()){
+    createFirstQuote();
+  }
+}
 loadQuoteIntoUI(activeId);
 </script>
 </body>
