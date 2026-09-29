@@ -544,7 +544,7 @@ function snapshotActiveIntoStore(){
   const existing = quotes[activeId] || {};
   quotes[activeId] = {
     id: activeId,
-    name: existing.name || 'Sin nombre',
+    name: (existing.name !== undefined) ? existing.name : null,
     title: document.getElementById('quoteTitle').value || 'CLIENTE PREMIUM',
     clientName: document.getElementById('clientName').value || '',
     quoteDate: document.getElementById('quoteDate').value || '',
@@ -597,7 +597,7 @@ function loadAll(){
     quoteOrder.forEach(id=>{
       const q = quotes[id];
       if(!q) return;
-      if(!q.name) q.name = 'Sin nombre';
+      if(!q.name || !q.name.trim() || q.name === 'Sin nombre') q.name = null;
       if(!q.title) q.title = 'CLIENTE PREMIUM';
       if(!q.formasDePago || !q.formasDePago.length) q.formasDePago = [...DEFAULT_FORMAS];
       if(!q.discountCols || !q.discountCols.length) q.discountCols = DEFAULT_DISCOUNT_COLS.map(c=>({...c}));
@@ -622,7 +622,7 @@ function migrateOld(){
     quotes = {};
     quotes[id] = {
       id,
-      name: 'Sin nombre',
+      name: null,
       title: data.quoteTitle || 'CLIENTE PREMIUM',
       clientName: data.clientName || '',
       quoteDate: data.quoteDate || '',
@@ -645,7 +645,7 @@ function createFirstQuote(){
   seedRows();
   quotes = {};
   quotes[id] = {
-    id, name:'Sin nombre', title:'CLIENTE PREMIUM', clientName:'', quoteDate:'', validUntil:'',
+    id, name:null, title:'CLIENTE PREMIUM', clientName:'', quoteDate:'', validUntil:'',
     formasDePago:[...formasDePago], discountCols: discountCols.map(c=>({...c})), rows: rows.map(r=>({...r}))
   };
   quoteOrder = [id];
@@ -682,7 +682,7 @@ function newQuote(){
   snapshotActiveIntoStore();
   const id = newQuoteId();
   quotes[id] = {
-    id, name:'Sin nombre', title:'CLIENTE PREMIUM', clientName:'', quoteDate:'', validUntil:'',
+    id, name:null, title:'CLIENTE PREMIUM', clientName:'', quoteDate:'', validUntil:'',
     formasDePago:[...DEFAULT_FORMAS], discountCols: DEFAULT_DISCOUNT_COLS.map(c=>({...c})), rows: []
   };
   quoteOrder.push(id);
@@ -693,7 +693,6 @@ function newQuote(){
 function deleteQuote(id, ev){
   if(ev) ev.stopPropagation();
   if(quoteOrder.length <= 1){ alert('Debe quedar al menos una cotización.'); return; }
-  if(!confirm('¿Eliminar esta cotización?')) return;
   quoteOrder = quoteOrder.filter(x=>x!==id);
   delete quotes[id];
   if(activeId === id){
@@ -704,13 +703,22 @@ function deleteQuote(id, ev){
   renderTabs();
 }
 
+function quoteDisplayName(q){
+  if(q.name && q.name.trim()) return q.name.trim();
+  if(q.clientName && q.clientName.trim()) return q.clientName.trim();
+  return 'Sin nombre';
+}
+
 function renderTabs(){
   const wrap = document.getElementById('quoteTabs');
   wrap.innerHTML = quoteOrder.map(id=>{
     const q = quotes[id];
     if(!q) return '';
+    // el nombre visible de la cotización activa sigue al campo "Cliente" en vivo
+    const liveClientName = (id===activeId) ? (document.getElementById('clientName').value || '') : q.clientName;
+    const label = (q.name && q.name.trim()) ? q.name.trim() : ((liveClientName && liveClientName.trim()) ? liveClientName.trim() : 'Sin nombre');
     const active = id===activeId ? ' active' : '';
-    return `<span class="chip${active}" onclick="switchQuote('${id}')" ondblclick="renameQuote('${id}', event)">${escHtml(q.name)} <button class="chip-x" onclick="deleteQuote('${id}', event)">×</button></span>`;
+    return `<span class="chip${active}" onclick="switchQuote('${id}')" ondblclick="renameQuote('${id}', event)">${escHtml(label)} <button class="chip-x" onclick="deleteQuote('${id}', event)">×</button></span>`;
   }).join('');
 }
 
@@ -718,14 +726,15 @@ function renameQuote(id, ev){
   if(ev) ev.stopPropagation();
   const q = quotes[id];
   if(!q) return;
-  const name = prompt('Nombre de la cotización:', q.name || '');
+  const current = (q.name && q.name.trim()) ? q.name.trim() : quoteDisplayName(q);
+  const name = prompt('Nombre de la cotización (dejalo vacío para que use el nombre del cliente):', current);
   if(name === null) return;
-  q.name = name.trim() || 'Sin nombre';
+  q.name = name.trim() || null;
   renderTabs();
   persist();
 }
 
-function onMetaChange(){ persist(); }
+function onMetaChange(){ renderTabs(); persist(); }
 
 /* ---------- cálculo ---------- */
 function pct(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
@@ -783,7 +792,6 @@ function removeFormaAt(idx){
 
 function removeForma(f){
   if(formasDePago.length <= 1){ alert('Debe quedar al menos una forma de pago.'); return; }
-  if(!confirm(`¿Eliminar la forma de pago "${f}"? Se eliminarán sus filas cargadas.`)) return;
   formasDePago = formasDePago.filter(x=>x!==f);
   rows = rows.filter(r=>r.formaPago!==f);
   renderChips();
@@ -831,7 +839,6 @@ function addDiscountColPrompt(){
 function removeDiscountCol(idx){
   if(discountCols.length <= 1){ alert('Debe quedar al menos una columna de descuento.'); return; }
   const c = discountCols[idx];
-  if(!confirm(`¿Eliminar la columna "${c.label}"? Se perderán sus valores cargados.`)) return;
   discountCols.splice(idx,1);
   rows.forEach(r=>{ delete r[c.id]; });
   renderGridHead();
